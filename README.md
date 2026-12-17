@@ -7,3 +7,5 @@ Builds are configured in `.github/workflows/build.yml` and publish the debug APK
 This project lives on the `j1-nexus` branch. The original `main` branch remains unchanged.
 
 Build configuration updated for hosted Android SDK installation.
+
+CI package list uses the supported comma-separated SDK format.
