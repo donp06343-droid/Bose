@@ -9,3 +9,5 @@ This project lives on the `j1-nexus` branch. The original `main` branch remains 
 Build configuration updated for hosted Android SDK installation.
 
 CI package list uses the supported comma-separated SDK format.
+
+Build runner SDK installation now uses the preinstalled command-line manager directly.
