@@ -1,0 +1,7 @@
+# J1 NEXUS
+
+Standalone Java Android application for Samsung Galaxy J1 (SM-J100M), targeting Android 4.4.4 / API 19.
+
+Builds are configured in `.github/workflows/build.yml` and publish the debug APK as a GitHub Actions artifact.
+
+This project lives on the `j1-nexus` branch. The original `main` branch remains unchanged.
