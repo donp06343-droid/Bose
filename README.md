@@ -15,3 +15,5 @@ Build runner SDK installation now uses the preinstalled command-line manager dir
 SDK manager path corrected for the hosted runner image.
 
 Fixed Java 8 compatibility setting for Gradle build.
+
+CI now pins Gradle 8.7 directly, avoiding dynamic wrapper generation.
