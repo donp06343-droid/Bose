@@ -13,3 +13,5 @@ CI package list uses the supported comma-separated SDK format.
 Build runner SDK installation now uses the preinstalled command-line manager directly.
 
 SDK manager path corrected for the hosted runner image.
+
+Fixed Java 8 compatibility setting for Gradle build.
