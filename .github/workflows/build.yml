@@ -89,6 +89,15 @@ jobs:
           test "$(stat -c%s "$DEST/geometrix.gbc")" -eq 32768
           curl -fsSL "https://raw.githubusercontent.com/AntonioND/geometrix/master/gpl-3.0.txt" -o "$DEST/licenses/geometrix-GPL-3.0.txt"
           curl -fsSL "https://raw.githubusercontent.com/AntonioND/geometrix/master/readme.rst" -o "$DEST/geometrix-README.rst"
+      - name: Download public-domain Adjustris Game Boy puzzle
+        run: |
+          set -euo pipefail
+          DEST="app/src/main/assets/roms"
+          mkdir -p "$DEST/licenses"
+          curl -fsSL "https://github.com/tbsp/Adjustris/releases/download/v1.1/adjustris.gb" -o "$DEST/adjustris.gb"
+          test "$(stat -c%s "$DEST/adjustris.gb")" -eq 32768
+          curl -fsSL "https://raw.githubusercontent.com/tbsp/Adjustris/master/LICENSE.md" -o "$DEST/licenses/adjustris-CC0.txt"
+          curl -fsSL "https://raw.githubusercontent.com/tbsp/Adjustris/master/README.md" -o "$DEST/adjustris-README.md"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug --stacktrace
       - name: Verify APK
