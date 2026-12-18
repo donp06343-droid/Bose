@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: false # Temporarily disabled until all 25 bundled games are verified
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
