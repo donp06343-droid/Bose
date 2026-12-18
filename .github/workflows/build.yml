@@ -80,6 +80,15 @@ jobs:
           test "$(stat -c%s "$DEST/libbet.gb")" -eq 32768
           curl -fsSL "https://raw.githubusercontent.com/pinobatch/libbet/master/LICENSE" -o "$DEST/licenses/libbet-zlib.txt"
           curl -fsSL "https://raw.githubusercontent.com/pinobatch/libbet/master/README.md" -o "$DEST/libbet-README.md"
+      - name: Download licensed Geometrix puzzle ROM
+        run: |
+          set -euo pipefail
+          DEST="app/src/main/assets/roms"
+          mkdir -p "$DEST/licenses"
+          curl -fsSL "https://raw.githubusercontent.com/AntonioND/geometrix/master/geometrix.gbc" -o "$DEST/geometrix.gbc"
+          test "$(stat -c%s "$DEST/geometrix.gbc")" -eq 32768
+          curl -fsSL "https://raw.githubusercontent.com/AntonioND/geometrix/master/gpl-3.0.txt" -o "$DEST/licenses/geometrix-GPL-3.0.txt"
+          curl -fsSL "https://raw.githubusercontent.com/AntonioND/geometrix/master/readme.rst" -o "$DEST/geometrix-README.rst"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug --stacktrace
       - name: Verify APK
