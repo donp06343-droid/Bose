@@ -45,6 +45,22 @@ jobs:
             curl -fsSL "$BASE/licenses/$license.txt" -o "$DEST/licenses/$license.txt"
           done
           curl -fsSL "$BASE/README.md" -o "$DEST/README.md"
+      - name: Download licensed Mega Drive homebrew games
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/monteslu/retro-homebrew-games/releases/download/build-26"
+          DEST="app/src/main/assets/roms"
+          mkdir -p "$DEST/licenses"
+          curl -fsSL "$BASE/battle-4tris.bin" -o "$DEST/battle-4tris.bin"
+          curl -fsSL "$BASE/pong.bin" -o "$DEST/pong.bin"
+          curl -fsSL "$BASE/snake.bin" -o "$DEST/snake.bin"
+          curl -fsSL "$BASE/breakout.bin" -o "$DEST/breakout.bin"
+          echo "4c41fc7e03f393e3844818283082746624b23ddc121c3dd6c4b9f45eb4c6a8b0  $DEST/battle-4tris.bin" | sha256sum -c -
+          echo "4f077c764972b23c6f2ea6056ebc3b8bf1da972d95f400259de676f787f1061d  $DEST/pong.bin" | sha256sum -c -
+          echo "3169306a1396a0cf6c1f4d08f4ed55caa0e5e70627a6e0be689df027b31a5738  $DEST/snake.bin" | sha256sum -c -
+          echo "01fc26d512bc5cddfcc2860d15b7ed4ee3637daaf73aa40f1d045967f740abc8  $DEST/breakout.bin" | sha256sum -c -
+          curl -fsSL "https://raw.githubusercontent.com/monteslu/retro-homebrew-games/main/LICENSE" -o "$DEST/licenses/megadrive-MIT.txt"
+          curl -fsSL "https://raw.githubusercontent.com/monteslu/retro-homebrew-games/main/README.md" -o "$DEST/megadrive-README.md"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug --stacktrace
       - name: Verify APK
