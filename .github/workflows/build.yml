@@ -71,6 +71,15 @@ jobs:
           echo "9422ee2ca7b7ea1d46b58b2a429fff3f354dfd3e732dee1e7ae6220f148ce6e0  $DEST/ucity.gbc" | sha256sum -c -
           curl -fsSL "https://raw.githubusercontent.com/AntonioND/ucity/master/LICENSE" -o "$DEST/licenses/ucity-GPL-3.0.txt" || curl -fsSL "https://raw.githubusercontent.com/AntonioND/ucity/master/COPYING" -o "$DEST/licenses/ucity-GPL-3.0.txt"
           curl -fsSL "https://raw.githubusercontent.com/AntonioND/ucity/master/readme.rst" -o "$DEST/ucity-README.rst"
+      - name: Download licensed Game Boy puzzle homebrew
+        run: |
+          set -euo pipefail
+          DEST="app/src/main/assets/roms"
+          mkdir -p "$DEST/licenses"
+          curl -fsSL "https://github.com/pinobatch/libbet/releases/download/v0.08/libbet.gb" -o "$DEST/libbet.gb"
+          test "$(stat -c%s "$DEST/libbet.gb")" -eq 32768
+          curl -fsSL "https://raw.githubusercontent.com/pinobatch/libbet/master/LICENSE" -o "$DEST/licenses/libbet-zlib.txt"
+          curl -fsSL "https://raw.githubusercontent.com/pinobatch/libbet/master/README.md" -o "$DEST/libbet-README.md"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug --stacktrace
       - name: Verify APK
