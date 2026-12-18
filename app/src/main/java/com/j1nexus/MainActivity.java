@@ -5,6 +5,12 @@ import android.os.Bundle;
 import android.os.Build;
 import android.os.Environment;
 import android.content.Intent;
+import android.content.ComponentName;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.FileOutputStream;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.app.ActivityManager;
@@ -72,7 +78,7 @@ public class MainActivity extends Activity {
         stats = label("", 13, Color.rgb(190,220,230));
         stats.setPadding(dp(13),dp(13),dp(13),dp(13)); stats.setBackground(panel());
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1,-2); sp.setMargins(0,dp(8),0,dp(14)); content.addView(stats,sp);
-        add("🎮  NEXUS ARCADE — 25 JUEGOS", new View.OnClickListener(){ public void onClick(View v){ arcade(); }});
+        add("🎮  NEXUS ARCADE — BIBLIOTECA", new View.OnClickListener(){ public void onClick(View v){ arcade(); }});
         add("🌐  NETMOD — ABRIR SERVICIO", new View.OnClickListener(){ public void onClick(View v){ openNetMod(); }});
         add("📡  WIFI / CONECTIVIDAD", new View.OnClickListener(){ public void onClick(View v){ open(SettingsAction.WIFI); }});
         add("🔌  USB / COMPARTIR INTERNET", new View.OnClickListener(){ public void onClick(View v){ open(SettingsAction.WIRELESS); }});
@@ -109,7 +115,7 @@ public class MainActivity extends Activity {
     }
     private void arcade() {
         base("ARCADE / GAMEPAD READY");
-        TextView hint=label("Selecciona cualquiera de los 25 desafíos. Compatible con pantalla táctil y controles de teclado/gamepad.",11,Color.LTGRAY);
+        TextView hint=label("Elegí un título y seleccioná el archivo de juego que tengas. NEXUS lo copia a su carpeta y lo envía a RetroArch. Los archivos de juegos no están incluidos todavía.",11,Color.LTGRAY);
         hint.setPadding(dp(14),dp(8),dp(14),dp(8)); root.addView(hint);
         games = new WebView(this);
         games.getSettings().setJavaScriptEnabled(true);
@@ -143,17 +149,73 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_GAME_ROM && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            Uri uri = data.getData();
+        if (requestCode != PICK_GAME_ROM || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        InputStream in = null;
+        OutputStream out = null;
+        try {
+            File dir = getExternalFilesDir("roms");
+            if (dir == null) throw new Exception("Almacenamiento externo no disponible");
+            if (!dir.exists() && !dir.mkdirs()) throw new Exception("No se pudo crear la carpeta de juegos");
+            String ext = extensionForPlatform(pendingGamePlatform);
+            File target = new File(dir, safeFileName(pendingGameTitle) + "_" + System.currentTimeMillis() + ext);
+            in = getContentResolver().openInputStream(uri);
+            if (in == null) throw new Exception("No se pudo leer el archivo elegido");
+            out = new FileOutputStream(target);
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+            out.flush();
+            launchRetroArch(target);
+        } catch (Exception e) {
+            Toast.makeText(this, "No se pudo importar el juego: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        } finally {
+            try { if (in != null) in.close(); } catch (Exception ignored) {}
+            try { if (out != null) out.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private String extensionForPlatform(String platform) {
+        if ("nes".equals(platform)) return ".nes";
+        if ("gb".equals(platform)) return ".gb";
+        if ("gbc".equals(platform)) return ".gbc";
+        if ("gba".equals(platform)) return ".gba";
+        if ("md".equals(platform)) return ".md";
+        if ("sfc".equals(platform)) return ".sfc";
+        return ".rom";
+    }
+
+    private String safeFileName(String value) {
+        if (value == null) return "game";
+        return value.toLowerCase().replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+    }
+
+    private void launchRetroArch(File rom) throws Exception {
+        String[] packages = new String[] { "com.retroarch.ra32", "com.retroarch" };
+        for (String pkg : packages) {
+            if (getPackageManager().getLaunchIntentForPackage(pkg) == null) continue;
+            Intent play = new Intent(Intent.ACTION_MAIN);
+            play.addCategory(Intent.CATEGORY_LAUNCHER);
+            play.setComponent(new ComponentName(pkg, pkg + ".browser.retroactivity.RetroActivityFuture"));
+            play.putExtra("ROM", rom.getAbsolutePath());
+            play.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try {
-                Intent play = new Intent(Intent.ACTION_VIEW);
-                play.setDataAndType(uri, "*/*");
-                play.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                startActivity(Intent.createChooser(play, "Abrir " + pendingGameTitle + " con emulador"));
-            } catch (Exception e) {
-                Toast.makeText(this, "No se encontró un emulador compatible. Instalá uno para esta plataforma.", Toast.LENGTH_LONG).show();
+                startActivity(play);
+                Toast.makeText(this, "Enviado a RetroArch: " + pendingGameTitle, Toast.LENGTH_SHORT).show();
+                return;
+            } catch (Exception ignored) {
+                Intent fallback = getPackageManager().getLaunchIntentForPackage(pkg);
+                if (fallback != null) {
+                    fallback.putExtra("ROM", rom.getAbsolutePath());
+                    startActivity(fallback);
+                    return;
+                }
             }
         }
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("RetroArch no está instalado")
+            .setMessage("El archivo quedó guardado en la carpeta privada de NEXUS. Instalá RetroArch compatible con Android 4.4 y arquitectura ARM de 32 bits; después volvé a seleccionar el juego.")
+            .setPositiveButton("Entendido", null).show();
     }
 
     private void add(String text, View.OnClickListener listener) {
