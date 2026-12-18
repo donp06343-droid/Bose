@@ -25,6 +25,26 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Download licensed NES homebrew games
+        run: |
+          set -euo pipefail
+          BASE="https://raw.githubusercontent.com/jimmykurc/nes-web-emu/main/roms"
+          DEST="app/src/main/assets/roms"
+          mkdir -p "$DEST/licenses"
+          curl -fsSL "$BASE/thwaite.nes" -o "$DEST/thwaite.nes"
+          curl -fsSL "$BASE/croom.nes" -o "$DEST/croom.nes"
+          curl -fsSL "$BASE/robotfindskitten.nes" -o "$DEST/robotfindskitten.nes"
+          curl -fsSL "$BASE/rhde.nes" -o "$DEST/rhde.nes"
+          curl -fsSL "$BASE/2048.nes" -o "$DEST/2048.nes"
+          echo "a2df24d9c9f72e56c2fdc4c703becc47a5700ad0158da8208247635ebeb3779c  $DEST/thwaite.nes" | sha256sum -c -
+          echo "2ce17df1ad66a8a0533c0a8739f5b5ebe275c264924bbe350c42c5ac0394f20e  $DEST/croom.nes" | sha256sum -c -
+          echo "13abbea91f553780c88c2a85a40b7e86fd5916026c01bfc4f88a8b9b9a9abfe1  $DEST/robotfindskitten.nes" | sha256sum -c -
+          echo "b2c4748a5b3651e393572046daf126213653b58b55472cdfdf4b863834dd0241  $DEST/rhde.nes" | sha256sum -c -
+          echo "2769543d0b5bb44ff38c2f3d259b01c3a93868a0607fb57f43fd8986f5f8fd0f  $DEST/2048.nes" | sha256sum -c -
+          for license in thwaite croom robotfindskitten rhde 2048; do
+            curl -fsSL "$BASE/licenses/$license.txt" -o "$DEST/licenses/$license.txt"
+          done
+          curl -fsSL "$BASE/README.md" -o "$DEST/README.md"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug --stacktrace
       - name: Verify APK
