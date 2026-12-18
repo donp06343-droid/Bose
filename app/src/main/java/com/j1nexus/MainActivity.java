@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
     }
     private void arcade() {
         base("ARCADE / GAMEPAD READY");
-        TextView hint=label("Elegí un título y seleccioná el archivo de juego que tengas. NEXUS lo copia a su carpeta y lo envía a RetroArch. Los archivos de juegos no están incluidos todavía.",11,Color.LTGRAY);
+        TextView hint=label("Elegí uno de los juegos homebrew incluidos o cargá un archivo propio. NEXUS copia el juego a su carpeta y lo envía a RetroArch.",11,Color.LTGRAY);
         hint.setPadding(dp(14),dp(8),dp(14),dp(8)); root.addView(hint);
         games = new WebView(this);
         games.getSettings().setJavaScriptEnabled(true);
@@ -131,6 +131,26 @@ public class MainActivity extends Activity {
     }
 
     private class NexusBridge {
+        @JavascriptInterface
+        public void playBundledGame(String fileName, String title) {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    File dir = getExternalFilesDir("roms");
+                    if (dir == null) throw new Exception("Almacenamiento externo no disponible");
+                    if (!dir.exists() && !dir.mkdirs()) throw new Exception("No se pudo crear la carpeta de juegos");
+                    File target = new File(dir, safeFileName(title) + ".nes");
+                    InputStream in = getAssets().open("roms/" + fileName);
+                    OutputStream out = new FileOutputStream(target);
+                    byte[] buffer = new byte[8192]; int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                    out.flush(); in.close(); out.close();
+                    pendingGameTitle = title;
+                    launchRetroArch(target);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "No se pudo iniciar el juego incluido: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            }});
+        }
         @JavascriptInterface
         public void chooseGame(String title, String platform) {
             pendingGameTitle = title; pendingGamePlatform = platform;
