@@ -138,7 +138,8 @@ public class MainActivity extends Activity {
                     File dir = getExternalFilesDir("roms");
                     if (dir == null) throw new Exception("Almacenamiento externo no disponible");
                     if (!dir.exists() && !dir.mkdirs()) throw new Exception("No se pudo crear la carpeta de juegos");
-                    String romExt = fileName != null && fileName.toLowerCase().endsWith(".bin") ? ".md" : ".nes";
+                    String lowerName = fileName == null ? "" : fileName.toLowerCase();
+                    String romExt = lowerName.endsWith(".bin") ? ".md" : lowerName.endsWith(".gbc") ? ".gbc" : ".nes";
                     File target = new File(dir, safeFileName(title) + romExt);
                     InputStream in = getAssets().open("roms/" + fileName);
                     OutputStream out = new FileOutputStream(target);
