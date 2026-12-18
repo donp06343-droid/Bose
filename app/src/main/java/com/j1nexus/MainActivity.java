@@ -15,6 +15,8 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.net.Uri;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Button;
@@ -32,6 +34,9 @@ public class MainActivity extends Activity {
     private int cyan = Color.rgb(0, 220, 235);
     private int bg = Color.rgb(7, 13, 25);
     private static final String NETMOD_PACKAGE = "com.netmod.syna";
+    private String pendingGameTitle = "";
+    private String pendingGamePlatform = "";
+    private static final int PICK_GAME_ROM = 7319;
 
     public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -109,6 +114,7 @@ public class MainActivity extends Activity {
         games = new WebView(this);
         games.getSettings().setJavaScriptEnabled(true);
         games.getSettings().setDomStorageEnabled(false);
+        games.addJavascriptInterface(new NexusBridge(), "NexusBridge");
         games.setBackgroundColor(bg);
         games.setWebViewClient(new WebViewClient());
         root.addView(games,new LinearLayout.LayoutParams(-1,0,1));
@@ -117,6 +123,39 @@ public class MainActivity extends Activity {
         setContentView(root);
         games.loadUrl("file:///android_asset/arcade/index.html");
     }
+
+    private class NexusBridge {
+        @JavascriptInterface
+        public void chooseGame(String title, String platform) {
+            pendingGameTitle = title; pendingGamePlatform = platform;
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+                    pick.setType("*/*"); pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    startActivityForResult(Intent.createChooser(pick, "Elegí el archivo de " + pendingGameTitle), PICK_GAME_ROM);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "No hay selector de archivos disponible", Toast.LENGTH_LONG).show();
+                }
+            }});
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_GAME_ROM && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try {
+                Intent play = new Intent(Intent.ACTION_VIEW);
+                play.setDataAndType(uri, "*/*");
+                play.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(play, "Abrir " + pendingGameTitle + " con emulador"));
+            } catch (Exception e) {
+                Toast.makeText(this, "No se encontró un emulador compatible. Instalá uno para esta plataforma.", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
     private void add(String text, View.OnClickListener listener) {
         Button b = new Button(this); b.setText(text); b.setTextColor(cyan); b.setTextSize(12); b.setAllCaps(false); b.setBackground(panel()); b.setOnClickListener(listener);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,dp(51)); p.setMargins(0,0,0,dp(8)); content.addView(b,p);
