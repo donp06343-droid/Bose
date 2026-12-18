@@ -62,6 +62,15 @@ jobs:
           echo "01fc26d512bc5cddfcc2860d15b7ed4ee3637daaf73aa40f1d045967f740abc8  $DEST/breakout.bin" | sha256sum -c -
           curl -fsSL "https://raw.githubusercontent.com/monteslu/retro-homebrew-games/main/LICENSE" -o "$DEST/licenses/megadrive-MIT.txt"
           curl -fsSL "https://raw.githubusercontent.com/monteslu/retro-homebrew-games/main/README.md" -o "$DEST/megadrive-README.md"
+      - name: Download licensed Game Boy Color homebrew
+        run: |
+          set -euo pipefail
+          DEST="app/src/main/assets/roms"
+          mkdir -p "$DEST/licenses"
+          curl -fsSL "https://github.com/AntonioND/ucity/releases/download/v1.3/ucity.gbc" -o "$DEST/ucity.gbc"
+          echo "9422ee2ca7b7ea1d46b58b2a429fff3f354dfd3e732dee1e7ae6220f148ce6e0  $DEST/ucity.gbc" | sha256sum -c -
+          curl -fsSL "https://raw.githubusercontent.com/AntonioND/ucity/master/LICENSE" -o "$DEST/licenses/ucity-GPL-3.0.txt" || curl -fsSL "https://raw.githubusercontent.com/AntonioND/ucity/master/COPYING" -o "$DEST/licenses/ucity-GPL-3.0.txt"
+          curl -fsSL "https://raw.githubusercontent.com/AntonioND/ucity/master/readme.rst" -o "$DEST/ucity-README.rst"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug --stacktrace
       - name: Verify APK
